@@ -741,5 +741,17 @@ show=()=>{if(el)return;el=document.createElement('div');el.id='inst';el.innerHTM
 el.querySelector('.ib').onclick=async()=>{if(def){const p=def;def=null;fin();try{p.prompt();await p.userChoice}catch(e){}}else{fin();modal(`<h3 style="padding-right:30px">Install TAPISHKA</h3><p>Tap the <b>Share</b> button in your browser, then choose <b>Add to Home Screen</b>.</p>`)}};
 el.querySelector('.ix').onclick=fin};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();def=e;show()});addEventListener('appinstalled',fin);if(ios)show()})();
+/* one-time notice for copies already installed on a home screen: the logo changed, so remove and re-add the app to see it */
+(()=>{const F='tapishka_logo_notice_v1',web=/^https?:$/.test(location.protocol);let done=false;try{done=!!localStorage.getItem(F)}catch(e){return}
+if(done||!web)return;const mark=()=>{try{localStorage.setItem(F,'1')}catch(e){}};
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(!installed){mark();return}                                  /* opened in a browser: nothing to reinstall, and this device is already on the new version */
+let used=false;try{used=!!localStorage.getItem(KEY)}catch(e){}
+if(!used){mark();return}                                       /* brand-new install of this version */
+const url=location.origin+location.pathname.replace(/index\.html$/,'');
+const show=()=>{if($('#ses')||$('#mod'))return false;mark();
+modal('<h3 style="padding-right:30px">TAPISHKA has a new logo</h3><p>To see the new icon on your home screen, remove the installed TAPISHKA app, then open this link in your browser and add it again:</p><p class=mu style="word-break:break-all"><b>'+E(url)+'</b></p><div class=row><button class="btn ghost" id=nlc type=button>Copy link</button><button class=btn type=button onclick="MF.close()">Got it</button></div>');
+const b=$('#nlc');if(b)b.onclick=()=>{const ok=()=>toast('Link copied');try{navigator.clipboard.writeText(url).then(ok,()=>toast(url))}catch(e){toast(url)}};return true};
+const iv=setInterval(()=>{if(show())clearInterval(iv)},2500)})();
 })();
 </script></body></html>
